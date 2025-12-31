@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>祝莫碧凯新年快乐</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Noto+Sans+SC:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        * {margin:0;padding:0;box-sizing:border-box;font-family:'Noto Sans SC', sans-serif;}
+        :root {
+            --tree-size: clamp(120px, 40vw, 350px);
+            --font-count: clamp(4rem, 18vw, 12rem);
+            --font-wish: clamp(1rem, 4vw, 2.5rem);
+            --nav-height: 60px;
+            --music-height: 70px;
+        }
+        body {width:100vw;height:100vh;overflow:hidden;color:#fff;position:relative;}
+        .bg-layer {position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:1;background:url('https://picsum.photos/id/1022/1920/1080') center/cover;transition:background 0.5s ease;}
+        /* 核心修改：按钮组移到屏幕中间 */
+        .func-btn-group {
+            position:fixed;
+            top: 50%; /* 垂直居中基准 */
+            left:50%;
+            transform:translate(-50%, -50%); /* 水平+垂直居中 */
+            z-index:25;
+            display:flex;
+            flex-direction:column;
+            gap:10px;
+            align-items:center;
+            opacity:0;
+            transition:opacity 0.3s ease;
+        }
+        .func-btn-group.show {opacity:1;}
+        .func-btn {padding:clamp(8px, 2vw, 12px) clamp(16px, 3vw, 24px);border-radius:30px;font-size:clamp(0.7rem, 2vw, 0.9rem);cursor:pointer;transition:all 0.3s ease;border:2px solid;background:rgba(0,0,0,0.5);}
+        .bg-btn {border-color:#ffd700;color:#ffd700;}
+        .bg-btn:hover {background:rgba(0,0,0,0.7);box-shadow:0 0 10px #ffd700;}
+        .color-btn {border-color:#00bfff;color:#00bfff;}
+        .color-btn:hover {background:rgba(0,0,0,0.7);box-shadow:0 0 10px #00bfff;}
+        .confess-btn {border-color:#ff69b4;color:#ff69b4;}
+        .confess-btn:hover {background:rgba(0,0,0,0.7);box-shadow:0 0 10px #ff69b4;}
+        #bg-input {display:none;}
+        .home-layer {position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:10;pointer-events:none;display:none;}
+        .home-layer.show {display:block;}
+        .countdown {position:absolute;top:50%;left:50%;transform:translate(-50%, -50%);font-size:var(--font-count);font-weight:700;opacity:0;font-family:'Playfair Display', serif;text-shadow:0 0 20px #ffd700, 0 0 40px #ffd700;pointer-events:none;}
+        .count-in {animation:countFade 1s ease-in-out forwards;}
+        .count-out {animation:countFadeOut 1s ease-in-out forwards;}
+        @keyframes countFade {0% {opacity:0;transform:translate(-50%, -50%) scale(0.8);}100% {opacity:1;transform:translate(-50%, -50%) scale(1.1);}}
+        @keyframes countFadeOut {0% {opacity:1;transform:translate(-50%, -50%) scale(1.1);}100% {opacity:0;transform:translate(-50%, -50%) scale(2);}}
+        .tree-wrap {position:absolute;top:50%;left:50%;transform:translate(-50%, -50%);width:var(--tree-size);height:var(--tree-size);pointer-events:none;}
+        .tree-star {position:absolute;top:-10%;left:50%;transform:translateX(-50%);font-size:clamp(18px, 6vw, 32px);color:#ffd700;text-shadow:0 0 8px #ffd700, 0 0 16px #ffd700;opacity:0;animation:starTwinkle 1.5s infinite alternate;}
+        @keyframes starTwinkle {0% {opacity:0.6;transform:translateX(-50%) scale(0.9);}100% {opacity:1;transform:translateX(-50%) scale(1.1);}}
+        .tree-particle {position:absolute;border-radius:50%;opacity:0;transition:background 0.3s ease, box-shadow 0.3s ease;}
+        .tree-particle-in {animation:particleGather 2.5s ease-out forwards;}
+        @keyframes particleGather {0% {opacity:0;transform:translate(var(--random-x), var(--random-y)) scale(0);}100% {opacity:1;transform:translate(var(--x), var(--y)) scale(var(--scale));}}
+        .wish-text {position:absolute;top:calc(50% + var(--tree-size)/2+15px);left:50%;transform:translate(-50%, 0);font-size:var(--font-wish);font-family:'Playfair Display', serif;text-shadow:0 0 12px #00bfff, 0 0 24px #00bfff;opacity:0;text-align:center;width:90%;pointer-events:none;}
+        .text-fade-in {animation:textFade 2s ease-in-out forwards 1s;}
+        @keyframes textFade {0% {opacity:0;transform:translate(-50%, 20px);}100% {opacity:1;transform:translate(-50%, 0);}}
+        .setting-box {position:fixed;top:15px;right:15px;z-index:999;}
+        .setting-toggle {width:clamp(36px, 5vw, 42px);height:clamp(36px, 5vw, 42px);border-radius:50%;background:rgba(255,255,255,0.1);backdrop-filter:blur(5px);border:1px solid rgba(255,255,255,0.2);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;cursor:pointer;}
+        .setting-toggle span {width:clamp(18px, 3vw, 22px);height:2px;background:#ffd700;border-radius:1px;}
+        .setting-panel {position:absolute;top:0;right:-280px;width:250px;height:100vh;background:rgba(50,50,50,0.95);backdrop-filter:blur(10px);border-left:1px solid rgba(255,255,255,0.1);transition:right 0.3s ease;padding-top:clamp(60px, 10vw, 80px);}
+        .setting-panel.show {right:0;}
+        .setting-close {position:absolute;top:15px;right:15px;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,0.1);color:#fff;display:flex;justify-content:center;align-items:center;cursor:pointer;font-size:16px;}
+        .setting-item {width:100%;height:50px;display:flex;align-items:center;padding:0 20px;cursor:pointer;border-bottom:1px solid rgba(255,255,255,0.05);}
+        .setting-item:hover {background:rgba(255,255,255,0.08);}
+        .setting-item span {font-size:15px;color:#fff;}
+        .setting-tip {position:absolute;right:calc(100% + 10px);top:50%;transform:translateY(-50%);background:rgba(0,0,0,0.8);padding:6px 12px;border-radius:6px;font-size:12px;display:none;}
+        .setting-tip.show {display:block;}
+        /* 新祝福弹窗样式 - 带新年装饰 */
+        .wish-modal {position:fixed;top:50%;left:50%;transform:translate(-50%, -50%) scale(0);width:clamp(260px, 70vw, 320px);padding:25px;background:radial-gradient(circle, #ffd70020, #1a1a2e 80%);border:2px solid #ffd700;border-radius:12px;text-align:center;z-index:500;box-shadow:0 0 20px #ffd700, inset 0 0 10px #ffd700;}
+        .modal-show {animation:modalPop 0.4s ease-out forwards;}
+        @keyframes modalPop {0% {transform:translate(-50%, -50%) scale(0);}70% {transform:translate(-50%, -50%) scale(1.05);}100% {transform:translate(-50%, -50%) scale(1);}}
+        .wish-modal-text {color:#fff;font-size:clamp(0.9rem, 3vw, 1.2rem);margin-bottom:20px;text-shadow:0 0 8px #ffd700;line-height:1.6;}
+        .wish-modal-btn {padding:6px 14px;margin:0 8px;border:none;border-radius:18px;cursor:pointer;font-size:0.9rem;background:#ffd700;color:#000;}
+        .gift-modal {position:fixed;top:50%;left:50%;transform:translate(-50%, -50%) scale(0);width:clamp(260px, 70vw, 320px);padding:25px;background:radial-gradient(circle, #ffd70020, #1a1a2e 80%);border:2px solid #ffd700;border-radius:12px;text-align:center;z-index:500;box-shadow:0 0 20px #ffd700, inset 0 0 10px #ffd700;}
+        .cry-face {position:fixed;top:50%;left:50%;transform:translate(-50%, -50%) scale(0);font-size:clamp(3rem, 12vw, 6rem);z-index:400;opacity:0;display:none;}
+        .face-show {animation:facePop 0.5s ease-out forwards;}
+        @keyframes facePop {0% {opacity:0;transform:translate(-50%, -50%) scale(0);}100% {opacity:1;transform:translate(-50%, -50%) scale(1);}}
+        .love-page {position:fixed;top:0;left:0;width:100vw;height:100vh;background:radial-gradient(ellipse at center, #ff69b4 0%, #ff1493 100%);z-index:1000;display:none;flex-direction:column;justify-content:center;align-items:center;}
+        .love-text {font-size:clamp(1.5rem, 6vw, 3rem);color:#fff;text-align:center;width:90%;}
+        .heart {width:clamp(25px, 8vw, 40px);height:clamp(25px, 8vw, 40px);background:#ff0000;transform:rotate(45deg);margin:8px;box-shadow:0 0 15px #ff0000;animation:heartBeat 1.2s infinite;}
+        .heart::before, .heart::after {content:'';position:absolute;width:inherit;height:inherit;background:#ff0000;border-radius:50%;box-shadow:0 0 15px #ff0000;}
+        .heart::before {top:-50%;left:0;}
+        .heart::after {top:0;left:-50%;}
+        @keyframes heartBeat {0% {transform:rotate(45deg) scale(1);}50% {transform:rotate(45deg) scale(1.2);}100% {transform:rotate(45deg) scale(1);}}
+        .love-back-btn {margin-top:30px;padding:8px 20px;border:none;border-radius:20px;background:#fff;color:#ff1493;font-size:0.9rem;cursor:pointer;box-shadow:0 0 10px #fff;}
+        .page-view {position:fixed;top:0;left:0;width:300vw;height:100vh;display:flex;z-index:5;transition:transform 0.4s ease;}
+        .page-item {width:100vw;height:100vh;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+        .page-iframe {width:100%;height:100%;border:none;}
+        .nav-bar {position:fixed;bottom:0;left:0;width:100vw;height:var(--nav-height);background:rgba(20,20,40,0.85);backdrop-filter:blur(8px);border-top:1px solid rgba(255,255,255,0.1);z-index:30;display:flex;justify-content:center;align-items:center;}
+        .nav-item {flex:1;text-align:center;color:rgba(255,255,255,0.6);font-size:clamp(0.7rem, 2vw, 0.9rem);cursor:pointer;padding:8px 0;}
+        .nav-item.active {color:#00bfff;}
+        .music-player {position:fixed;bottom:var(--nav-height);left:0;width:100vw;height:var(--music-height);background:rgba(10,10,20,0.8);backdrop-filter:blur(5px);border-top:1px solid rgba(255,255,255,0.1);z-index:20;display:flex;justify-content:center;align-items:center;gap:15px;opacity:0;transition:opacity 0.3s ease;padding:0 20px;}
+        .music-player.show {opacity:1;}
+        .disc {width:50px;height:50px;border-radius:50%;border:2px solid #ffd700;overflow:hidden;cursor:pointer;}
+        .disc.rotating {animation:rotate 8s linear infinite;}
+        .disc-cover {width:100%;height:100%;border-radius:50%;}
+        .prev-btn, .play-btn {width:30px;height:30px;border-radius:50%;border:none;background-color:rgba(255,255,255,0.8);color:#e63946;font-size:0.8rem;cursor:pointer;display:flex;justify-content:center;align-items:center;}
+        .progress-bar {flex:1;height:3px;background-color:#555;border-radius:2px;overflow:hidden;max-width:200px;}
+        .progress {height:100%;background-color:#ffd700;width:0%;}
+        .search-modal {position:fixed;top:0;left:0;width:100%;height:100%;background-color:rgba(0,0,0,0.85);display:none;justify-content:center;align-items:center;z-index:1001;}
+        .search-content {width:85%;max-width:400px;background-color:white;padding:20px;border-radius:10px;}
+        .search-input {width:60%;padding:8px;border:1px solid #ddd;border-radius:4px;}
+        .search-btn, .close-btn {padding:8px 12px;margin-left:5px;border:none;border-radius:4px;background-color:#e63946;color:white;cursor:pointer;}
+        .song-list {list-style:none;margin-top:15px;max-height:250px;overflow-y:auto;}
+        .song-item {padding:8px;border-bottom:1px solid #eee;cursor:pointer;}
+        .song-item:hover {background-color:#f5f5f5;}
+        @keyframes rotate {from {transform:rotate(0deg);}to {transform:rotate(360deg);}}
+    </style>
+</head>
+<body>
+    <div class="bg-layer" id="bgLayer"></div>
+    <input type="file" id="bg-input" accept="image/*">
+    <div class="func-btn-group" id="funcBtnGroup">
+        <label for="bg-input" class="func-btn bg-btn">自定义背景</label>
+        <button class="func-btn color-btn" id="colorBtn">切换颜色</button>
+        <button class="func-btn confess-btn" id="confessBtn">新年到了，送你一个祝福</button>
+    </div>
+    <div class="home-layer" id="homeLayer">
+        <div class="countdown" id="countdown"></div>
+        <div class="tree-wrap" id="treeWrap">
+            <div class="tree-star" id="treeStar">★</div>
+        </div>
+        <div class="wish-text" id="wishText">祝莫碧凯新年快乐 🧨</div>
+    </div>
+    <div class="setting-box">
+        <div class="setting-toggle" id="settingToggle">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+        <div class="setting-panel" id="settingPanel">
+            <div class="setting-close" id="settingClose">×</div>
+            <div class="setting-item" id="wxItem"><span>加我微信</span></div>
+            <div class="setting-item" id="qqItem"><span>加我QQ</span></div>
+            <div class="setting-item" id="aboutItem"><span>关于</span></div>
+        </div>
+        <div class="setting-tip" id="settingTip"></div>
+    </div>
+    <!-- 祝福弹窗 -->
+    <div class="wish-modal" id="wishModal">
+        <div class="wish-modal-text">祝我的好兄弟，莫碧凯在新的一年里远离伤病，早日pb新年快乐</div>
+        <button class="wish-modal-btn" onclick="closeWishModal()">关闭</button>
+    </div>
+    <!-- 三按钮选择弹窗 -->
+    <div class="gift-modal" id="giftModal">
+        <div class="wish-modal-text">请选择一个祝福礼盒~</div>
+        <button class="wish-modal-btn" onclick="showWishModal()">接受①</button>
+        <button class="wish-modal-btn" onclick="showWishModal()">接受②</button>
+        <button class="wish-modal-btn" onclick="showWishModal()">接受③</button>
+    </div>
+    <div class="cry-face" id="cryFace">😭</div>
+    <div class="love-page" id="lovePage">
+        <div class="love-text">hhx小宝贝 我超喜欢你的！</div>
+        <div class="heart"></div>
+        <button class="love-back-btn" id="loveBackBtn">返回主界面</button>
+    </div>
+    <div class="page-view" id="pageView">
+        <div class="page-item" id="homePage"></div>
+        <div class="page-item" id="choicePage">
+            <iframe src="https://www.douyin.com" class="page-iframe"></iframe>
+        </div>
+        <div class="page-item" id="recommendPage">
+            <iframe src="https://www.kuaishou.com" class="page-iframe"></iframe>
+        </div>
+    </div>
+    <div class="nav-bar">
+        <div class="nav-item active" data-page="0">主页</div>
+        <div class="nav-item" data-page="1">精选</div>
+        <div class="nav-item" data-page="2">推荐</div>
+    </div>
+    <div class="music-player" id="musicPlayer">
+        <div class="disc" onclick="showSearchModal()">
+            <img src="https://picsum.photos/id/1062/200/200" class="disc-cover" id="discCover">
+        </div>
+        <button class="prev-btn" onclick="adjustProgress(-5)">⏪</button>
+        <button class="play-btn" onclick="togglePlay()" id="playBtn">▶</button>
+        <div class="progress-bar">
+            <div class="progress" id="progressBar"></div>
+        </div>
+    </div>
+    <div class="search-modal" id="searchModal">
+        <div class="search-content">
+            <input type="text" class="search-input" id="searchInput" placeholder="搜索歌曲...">
+            <button class="search-btn" onclick="searchSongs()">搜索</button>
+            <button class="close-btn" onclick="hideSearchModal()">退出</button>
+            <ul class="song-list" id="songList"></ul>
+        </div>
+    </div>
+    <audio id="audio" ontimeupdate="updateProgress()" onended="playNextRandom()">
+    <script>
+        const bgLayer = document.getElementById('bgLayer');
+        const funcBtnGroup = document.getElementById('funcBtnGroup');
+        const musicPlayer = document.getElementById('musicPlayer');
+        const bgInput = document.getElementById('bg-input');
+        const homeLayer = document.getElementById('homeLayer');
+        const countdown = document.getElementById('countdown');
+        const treeWrap = document.getElementById('treeWrap');
+        const treeStar = document.getElementById('treeStar');
+        const wishText = document.getElementById('wishText');
+        const colorBtn = document.getElementById('colorBtn');
+        const confessBtn = document.getElementById('confessBtn');
+        const wishModal = document.getElementById('wishModal');
+        const giftModal = document.getElementById('giftModal');
+        const cryFace = document.getElementById('cryFace');
+        const lovePage = document.getElementById('lovePage');
+        const loveBackBtn = document.getElementById('loveBackBtn');
+        const settingToggle = document.getElementById('settingToggle');
+        const settingPanel = document.getElementById('settingPanel');
+        const settingClose = document.getElementById('settingClose');
+        const wxItem = document.getElementById('wxItem');
+        const qqItem = document.getElementById('qqItem');
+        const aboutItem = document.getElementById('aboutItem');
+        const settingTip = document.getElementById('settingTip');
+        const pageView = document.getElementById('pageView');
+        const navItems = document.querySelectorAll('.nav-item');
+
+        function showHomeElements() {
+            homeLayer.classList.add('show');
+            funcBtnGroup.classList.add('show');
+            musicPlayer.classList.add('show');
+        }
+        function hideHomeElements() {
+            homeLayer.classList.remove('show');
+            funcBtnGroup.classList.remove('show');
+            musicPlayer.classList.remove('show');
+        }
+        window.addEventListener('load', () => {
+            showHomeElements();
+            startCount();
+            initMusic();
+        });
+        bgInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    bgLayer.style.background = `url(${event.target.result}) center/cover`;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+        const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+        window.addEventListener('resize', adjustLayout);
+        function adjustLayout() {
+            const currentPage = parseInt(document.querySelector('.nav-item.active').dataset.page);
+            pageView.style.transform = `translateX(-${currentPage * 100}vw)`;
+        }
+        const treeThemes = {
+            blue: { main: '#00bfff', light: '#87cefa', star: '#ffd700' },
+            pink: { main: '#ff69b4', light: '#ffb6c1', star: '#ff1493' },
+            green: { main: '#00ff00', light: '#90ee90', star: '#ffff00' },
+            gold: { main: '#ffd700', light: '#fffacd', star: '#ff8c00' },
+            purple: { main: '#9370db', light: '#dda0dd', star: '#ff69b4' }
+        };
+        let currentTheme = 'blue';
+        let treeParticleList = [];
+
+        function genTreePoints() {
+            const points = [];
+            const size = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tree-size'));
+            const layers = 18;
+            const trunkH = size * 0.18;
+            const trunkW = size * 0.07;
+
+            for (let layer = 0; layer < layers; layer++) {
+                const ratio = layer / layers;
+                const y = (size / 2) * ratio - size / 2+10;
+                const radius = (size / 2)*(1 - ratio)*0.75;
+                const count = Math.floor(radius * 1.8);
+
+                for (let i = 0; i < count; i++) {
+                    const angle = (i / count) * Math.PI * 2;
+                    const offset = Math.random() * radius * 0.2;
+                    const x = Math.cos(angle)*(radius - offset)*(0.6 + Math.random()*0.4);
+                    const scale = 0.2 + Math.random()*0.8;
+                    points.push({ x, y, scale });
+                }
+            }
+            for (let y = size / 2 - trunkH; y < size / 2; y += 2.5) {
+                for (let x = -trunkW / 2; x < trunkW / 2; x += 2.5) {
+                    points.push({ x, y, scale: 0.4 });
+                }
+            }
+            return points;
+        }
+
+        function createTree() {
+            treeWrap.innerHTML = '';
+            treeWrap.appendChild(treeStar);
+            const points = genTreePoints();
+            const theme = treeThemes[currentTheme];
+            treeParticleList = [];
+
+            points.forEach(point => {
+                const p = document.createElement('div');
+                p.classList.add('tree-particle');
+                p.style.setProperty('--x', `${point.x}px`);
+                p.style.setProperty('--y', `${point.y}px`);
+                p.style.setProperty('--scale', point.scale);
+                const rx = (Math.random()-0.5) * window.innerWidth;
+                const ry = (Math.random()-0.5) * window.innerHeight;
+                p.style.setProperty('--random-x', `${rx}px`);
+                p.style.setProperty('--random-y', `${ry}px`);
+                p.style.background = `radial-gradient(circle, ${theme.light}, ${theme.main})`;
+                p.style.boxShadow = `0 0 6px ${theme.main}, 0 0 3px ${theme.light}`;
+                p.style.width = `${point.scale * 5}px`;
+                p.style.height = `${point.scale * 5}px`;
+                p.style.animationDelay = `${Math.random()*1.2}s`;
+                treeWrap.appendChild(p);
+                treeParticleList.push(p);
+                setTimeout(() => p.classList.add('tree-particle-in'), 100);
+            });
+            setTimeout(() => treeStar.style.opacity = 1, 1500);
+        }
+
+        function switchTheme() {
+            const themes = Object.keys(treeThemes);
+            const currIdx = themes.indexOf(currentTheme);
+            currentTheme = themes[(currIdx + 1) % themes.length];
+            const theme = treeThemes[currentTheme];
+            
+            treeParticleList.forEach(p => {
+                p.style.background = `radial-gradient(circle, ${theme.light}, ${theme.main})`;
+                p.style.boxShadow = `0 0 6px ${theme.main}, 0 0 3px ${theme.light}`;
+            });
+            treeStar.style.color = theme.star;
+            treeStar.style.textShadow = `0 0 8px ${theme.star}, 0 0 16px ${theme.star}`;
+            wishText.style.textShadow = `0 0 12px ${theme.main}, 0 0 24px ${theme.main}`;
+        }
+
+        function startCount() {
+            let count = 3;
+            countdown.textContent = count;
+            countdown.classList.add('count-in');
+
+            const timer = setInterval(() => {
+                count--;
+                if (count >= 1) {
+                    countdown.classList.remove('count-in');
+                    countdown.classList.add('count-out');
+                    setTimeout(() => {
+                        countdown.textContent = count;
+                        countdown.classList.remove('count-out');
+                        countdown.classList.add('count-in');
+                    }, 1000);
+                } else {
+                    clearInterval(timer);
+                    setTimeout(() => {
+                        countdown.classList.remove('count-in');
+                        countdown.classList.add('count-out');
+                        setTimeout(() => {
+                            createTree();
+                            wishText.classList.add('text-fade-in');
+                        }, 1000);
+                    }, 1000);
+                }
+            }, 2000);
+        }
+
+        // 新弹窗逻辑
+        function showGiftModal() {
+            giftModal.classList.add('modal-show');
+        }
+        function showWishModal() {
+            giftModal.classList.remove('modal-show');
+            wishModal.classList.add('modal-show');
+        }
+        function closeWishModal() {
+            wishModal.classList.remove('modal-show');
+        }
+
+        function backToHome() { lovePage.style.display = 'none'; }
+
+        function openSetting() { settingPanel.classList.add('show'); }
+        function closeSetting() { settingPanel.classList.remove('show'); }
+        function showSettingTip(text) {
+            settingTip.textContent = text;
+            settingTip.classList.add('show');
+            setTimeout(() => settingTip.classList.remove('show'), 2000);
+        }
+
+        let startX = 0;
+        let isDrag = false;
+        function switchPage(idx) {
+            pageView.style.transform = `translateX(-${idx * 100}vw)`;
+            navItems.forEach(item => item.classList.remove('active'));
+            navItems[idx].classList.add('active');
+            if (idx === 0) {
+                showHomeElements();
+            } else {
+                hideHomeElements();
+            }
+        }
+
+        document.addEventListener('mousedown', e => {
+            startX = e.clientX;
+            isDrag = true;
+        });
+        document.addEventListener('mouseup', e => {
+            if (!isDrag) return;
+            const diff = e.clientX - startX;
+            const currIdx = parseInt(document.querySelector('.nav-item.active').dataset.page);
+            if (diff > 50 && currIdx > 0) switchPage(currIdx - 1);
+            else if (diff < -50 && currIdx < 2) switchPage(currIdx + 1);
+            isDrag = false;
+        });
+        document.addEventListener('touchstart', e => startX = e.touches[0].clientX);
+        document.addEventListener('touchend', e => {
+            const diff = e.changedTouches[0].clientX - startX;
+            const currIdx = parseInt(document.querySelector('.nav-item.active').dataset.page);
+            if (diff > 50 && currIdx > 0) switchPage(currIdx - 1);
+            else if (diff < -50 && currIdx < 2) switchPage(currIdx + 1);
+        });
+
+        colorBtn.addEventListener('click', switchTheme);
+        confessBtn.addEventListener('click', showGiftModal);
+        loveBackBtn.addEventListener('click', backToHome);
+        settingToggle.addEventListener('click', openSetting);
+        settingClose.addEventListener('click', closeSetting);
+        wxItem.addEventListener('click', () => showSettingTip('微信：hhx24209'));
+        qqItem.addEventListener('click', () => showSettingTip('QQ：3462545245'));
+        aboutItem.addEventListener('click', () => showSettingTip('制作by24209'));
+        navItems.forEach(item => {
+            item.addEventListener('click', () => switchPage(parseInt(item.dataset.page)));
+        });
+
+        // 音乐核心功能
+        const audio = document.getElementById('audio');
+        const disc = document.querySelector('.disc');
+        const playBtn = document.getElementById('playBtn');
+        const progressBar = document.getElementById('progressBar');
+        const discCover = document.getElementById('discCover');
+        const searchModal = document.getElementById('searchModal');
+        const songList = document.getElementById('songList');
+        const searchInput = document.getElementById('searchInput');
+
+        let isPlaying = false;
+        let currentSongs = [];
+        const PROXY_API = 'https://api.apiopen.top/searchMusic';
+        const RECOMMEND_SONGS = [ 
+            { name: "恭喜发财", artist: "刘德华", id: "100001", cover: "https://picsum.photos/id/1062/200/200" },
+            { name: "新年好", artist: "群星", id: "100002", cover: "https://picsum.photos/id/1063/200/200" },
+            { name: "欢乐中国年", artist: "孙悦", id: "100003", cover: "https://picsum.photos/id/1064/200/200" },
+            { name: "发财发福中国年", artist: "中国娃娃", id: "100004", cover: "https://picsum.photos/id/1065/200/200" }
+        ];
+
+        async function initMusic() {
+            currentSongs = RECOMMEND_SONGS;
+            playNextRandom();
+        }
+
+        async function playNextRandom() {
+            if (currentSongs.length === 0) return;
+            const randomIndex = Math.floor(Math.random() * currentSongs.length);
+            const song = currentSongs[randomIndex];
+            await loadAndPlaySong(song);
+        }
+
+        async function loadAndPlaySong(song) {
+            try {
+                const res = await fetch(`${PROXY_API}?name=${encodeURIComponent(song.name)}+${encodeURIComponent(song.artist)}`);
+                const data = await res.json();
+                if (data.code === 200 && data.result.length > 0) {
+                    const firstSong = data.result[0];
+                    audio.src = firstSong.url;
+                    discCover.src = song.cover || firstSong.pic;
+                    playAudio();
+                }
+            } catch (err) {
+                console.error('加载歌曲失败:', err);
+            }
+        }
+
+        function togglePlay() {
+            if (isPlaying) {
+                audio.pause();
+                disc.classList.remove('rotating');
+                playBtn.textContent = '▶';
+            } else {
+                audio.play();
+                disc.classList.add('rotating');
+                playBtn.textContent = '⏸';
+            }
+            isPlaying = !isPlaying;
+        }
+
+        function playAudio() {
+            audio.play().then(() => {
+                isPlaying = true;
+                disc.classList.add('rotating');
+                playBtn.textContent = '⏸';
+            }).catch(err => console.error('播放失败:', err));
+        }
+
+        function adjustProgress(seconds) {
+            if (!audio.duration) return;
+            const newTime = audio.currentTime + seconds;
+            audio.currentTime = Math.max(0, Math.min(newTime, audio.duration));
+        }
+
+        function updateProgress() {
+            const percent = (audio.currentTime / audio.duration)*100;
+            progressBar.style.width = `${Math.round(percent)}%`;
+        }
+
+        function showSearchModal() {
+            searchModal.style.display = 'flex';
+            renderSongs(RECOMMEND_SONGS);
+        }
+        function hideSearchModal() {
+            searchModal.style.display = 'none';
+            songList.innerHTML = '';
+        }
+
+        async function searchSongs() {
+            const keyword = searchInput.value.trim();
+            if (!keyword) {
+                renderSongs(RECOMMEND_SONGS);
+                return;
+            }
+            try {
+                const res = await fetch(`${PROXY_API}?name=${encodeURIComponent(keyword)}`);
+                const data = await res.json();
+                if (data.code === 200) {
+                    currentSongs = data.result.map(item => ({
+                        name: item.title,
+                        artist: item.author,
+                        id: item.songid,
+                        cover: item.pic || 'https://picsum.photos/id/1060/200/200'
+                    }));
+                    renderSongs(currentSongs);
+                }
+            } catch (err) {
+                console.error('搜索失败:', err);
+            }
+        }
+
+        function renderSongs(songs) {
+            songList.innerHTML = songs.map(song => `
+                <li class="song-item" onclick="changeSong(${JSON.stringify(song).replace(/"/g, '&quot;')})">
+                    ${song.name} - ${song.artist}
+                </li>
+            `).join('');
+        }
+
+        async function changeSong(song) {
+            await loadAndPlaySong(song);
+            hideSearchModal();
+        }
+    </script>
+</body>
+</html>
